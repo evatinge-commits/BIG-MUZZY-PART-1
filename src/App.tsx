@@ -184,6 +184,14 @@ export default function App() {
     window.speechSynthesis.speak(utterance);
   }, [speechRate]);
 
+  // --- 自动播放功能：切换题目时触发 ---
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      speak(currentLine.english);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [currentIndex, speak, currentLine.english]);
+
   const handleNext = () => {
     if (currentIndex < DIALOGUES.length - 1) {
       setCurrentIndex(prev => prev + 1);
