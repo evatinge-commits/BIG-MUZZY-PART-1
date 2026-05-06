@@ -180,7 +180,36 @@ export default function App() {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = speechRate;
+    
+    // --- 根据角色特征调整音色 (Pitch) 和语速 (Rate) ---
+    let characterPitch = 1.0;
+    let characterRate = speechRate;
+
+    const lowerText = text.toLowerCase();
+    
+    if (lowerText.includes("king")) {
+      characterPitch = 0.6; // 国王：低沉雄厚
+      characterRate = speechRate * 0.9;
+    } else if (lowerText.includes("muzzy")) {
+      characterPitch = 0.5; // Muzzy：非常低沉憨厚
+      characterRate = speechRate * 0.8;
+    } else if (lowerText.includes("princess") || lowerText.includes("sylvia") || lowerText.includes("queen")) {
+      characterPitch = 1.2; // 公主/王后：清脆温柔
+    } else if (lowerText.includes("corvax")) {
+      characterPitch = 1.1;
+      characterRate = speechRate * 1.1; // Corvax：稍微急躁一点
+    }
+
+    utterance.pitch = characterPitch;
+    utterance.rate = characterRate;
+
+    // 尝试寻找系统中的优质男声或女声（如果设备支持）
+    const voices = window.speechSynthesis.getVoices();
+    if (lowerText.includes("king") || lowerText.includes("muzzy") || lowerText.includes("bob")) {
+      const maleVoice = voices.find(v => v.name.includes("Male") || v.name.includes("David") || v.name.includes("Google US English"));
+      if (maleVoice) utterance.voice = maleVoice;
+    }
+
     window.speechSynthesis.speak(utterance);
   }, [speechRate]);
 
